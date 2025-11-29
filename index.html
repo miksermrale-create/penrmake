@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pen Prison Remake</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid #3498db;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #3498db;
+            text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ecf0f1;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+        
+        .mine-section {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #2ecc71;
+        }
+        
+        .stats-section {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e74c3c;
+        }
+        
+        .mine-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+            border: 5px solid #fff;
+        }
+        
+        .mine-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .mine-button:active {
+            transform: scale(0.95);
+        }
+        
+        .mine-button .block-emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .stats-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #3498db;
+        }
+        
+        .stats-box h2 {
+            color: #3498db;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        
+        .rank-up-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        
+        .rank-up-btn:hover {
+            background: linear-gradient(145deg, #27ae60, #219653);
+        }
+        
+        .rank-up-btn:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+        }
+        
+        .prestige-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(145deg, #9b59b6, #8e44ad);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        
+        .prestige-btn:hover {
+            background: linear-gradient(145deg, #8e44ad, #7d3c98);
+        }
+        
+        .prestige-btn:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+        }
+        
+        .crates-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .crate {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #f39c12;
+            transition: all 0.2s;
+        }
+        
+        .crate:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        .crate-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .crate-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .crate-count {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 10px;
+            padding: 20px;
+            width: 90%;
+            max-width: 500px;
+            border: 2px solid #3498db;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #e74c3c;
+        }
+        
+        .crate-reel {
+            height: 120px;
+            overflow: hidden;
+            border: 2px solid #f39c12;
+            border-radius: 5px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .reel-items {
+            transition: transform 2s cubic-bezier(0.2, 0.8, 0.3, 1);
+        }
+        
+        .reel-item {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .reel-item.target-reward {
+            font-weight: bold;
+            font-size: 2.5rem;
+            border: 2px solid gold;
+            background: rgba(255, 215, 0, 0.1);
+        }
+        
+        .open-crate-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .open-all-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .reward-display {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(46, 204, 113, 0.2);
+            border-radius: 5px;
+            border: 1px solid #2ecc71;
+        }
+        
+        .reward-emoji {
+            font-size: 2rem;
+            margin-right: 10px;
+        }
+        
+        .floating-text {
+            position: absolute;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s forwards;
+            z-index: 100;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+        
+        .shards-shop {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(155, 89, 182, 0.2);
+            border-radius: 8px;
+            border: 1px solid #9b59b6;
+        }
+        
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+        }
+        
+        .buy-btn {
+            padding: 5px 10px;
+            background: #9b59b6;
+            border: none;
+            border-radius: 3px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .buy-btn:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+        }
+        
+        .mine-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 1px solid #3498db;
+        }
+        
+        .mine-info h3 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .blocks-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .block-item {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .block-emoji-small {
+            margin-right: 5px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #2ecc71;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: #e74c3c;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Prison Grind Simulator</h1>
+            <p class="subtitle">Mine your way to freedom!</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="mine-section">
+                <div class="stats-box">
+                    <h2>Mine: <span id="current-mine">Mine A</span></h2>
+                    <div class="stat">
+                        <span>Rank:</span>
+                        <span id="current-rank" class="stat-value">A</span>
+                    </div>
+                    <div class="stat">
+                        <span>Prestige:</span>
+                        <span id="prestige-level" class="stat-value">0</span>
+                    </div>
+                </div>
+                
+                <button class="mine-button" id="mine-btn">
+                    <span class="block-emoji" id="current-block">⛏️</span>
+                    <span>MINE</span>
+                </button>
+                
+                <div class="mine-info">
+                    <h3>Blocks in this mine:</h3>
+                    <div class="blocks-list" id="blocks-list">
+                        <!-- Blocks will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <button class="rank-up-btn" id="rank-up-btn">Rank Up: $15,000</button>
+                <button class="prestige-btn" id="prestige-btn">Prestige: $18,500,000 + 250 Shards</button>
+            </div>
+            
+            <div class="stats-section">
+                <div class="stats-box">
+                    <h2>Stats</h2>
+                    <div class="stat">
+                        <span>Money:</span>
+                        <span id="money" class="stat-value">$0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Shards:</span>
+                        <span id="shards" class="stat-value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Money Per Click:</span>
+                        <span id="money-per-click" class="stat-value">$1</span>
+                    </div>
+                    <div class="stat">
+                        <span>Prestige Multiplier:</span>
+                        <span id="prestige-multiplier" class="stat-value">1x</span>
+                    </div>
+                </div>
+                
+                <div class="stats-box">
+                    <h2>Enchantments</h2>
+                    <div class="stat">
+                        <span>Trench:</span>
+                        <span id="trench-level" class="stat-value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Haste:</span>
+                        <span id="haste-level" class="stat-value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Fortune:</span>
+                        <span id="fortune-level" class="stat-value">0</span>
+                    </div>
+                </div>
+                
+                <div class="stats-box">
+                    <h2>Crates & Keys</h2>
+                    <div class="crates-section">
+                        <div class="crate">
+                            <div class="crate-emoji">📦</div>
+                            <div class="crate-name">Basic</div>
+                            <div class="crate-count" id="basic-keys">0</div>
+                        </div>
+                        <div class="crate">
+                            <div class="crate-emoji">📦</div>
+                            <div class="crate-name">Common</div>
+                            <div class="crate-count" id="common-keys">0</div>
+                        </div>
+                        <div class="crate">
+                            <div class="crate-emoji">📦</div>
+                            <div class="crate-name">Uncommon</div>
+                            <div class="crate-count" id="uncommon-keys">0</div>
+                        </div>
+                        <div class="crate">
+                            <div class="crate-emoji">📦</div>
+                            <div class="crate-name">Rare</div>
+                            <div class="crate-count" id="rare-keys">0</div>
+                        </div>
+                        <div class="crate">
+                            <div class="crate-emoji">📦</div>
+                            <div class="crate-name">Epic</div>
+                            <div class="crate-count" id="epic-keys">0</div>
+                        </div>
+                        <div class="crate">
+                            <div class="crate-emoji">📦</div>
+                            <div class="crate-name">Legendary</div>
+                            <div class="crate-count" id="legendary-keys">0</div>
+                        </div>
+                    </div>
+                    <button class="open-crate-btn" id="open-crates-btn">Open Crates</button>
+                </div>
+                
+                <div class="shards-shop">
+                    <h2>Shards Shop</h2>
+                    <div class="shop-item">
+                        <span>Epic Key - 500 Shards</span>
+                        <button class="buy-btn" id="buy-epic-key">Buy</button>
+                    </div>
+                    <div class="shop-item">
+                        <span>Legendary Key - 1250 Shards</span>
+                        <button class="buy-btn" id="buy-legendary-key">Buy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Crate Opening Modal -->
+    <div class="modal" id="crate-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-crate-modal">&times;</span>
+            <h2>Open Crates</h2>
+            <div class="crate-selection">
+                <button class="crate-option" data-type="basic">Basic (📦)</button>
+                <button class="crate-option" data-type="common">Common (📦)</button>
+                <button class="crate-option" data-type="uncommon">Uncommon (📦)</button>
+                <button class="crate-option" data-type="rare">Rare (📦)</button>
+                <button class="crate-option" data-type="epic">Epic (📦)</button>
+                <button class="crate-option" data-type="legendary">Legendary (📦)</button>
+            </div>
+            
+            <div class="crate-reel">
+                <div class="reel-items" id="reel-items">
+                    <!-- Reel items will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="reward-display" id="reward-display">
+                Select a crate to open
+            </div>
+            
+            <button class="open-crate-btn" id="open-single-btn">Open 1</button>
+            <button class="open-all-btn" id="open-all-btn">Open All</button>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Game state
+        let userData = {
+            money: 0,
+            rank: 0,
+            prestige: 0,
+            shards: 0,
+            keys: {
+                basic: 0,
+                common: 0,
+                uncommon: 0,
+                rare: 0,
+                epic: 0,
+                legendary: 0
+            },
+            enchantments: {
+                trench: 0,
+                haste: 0,
+                fortune: 0
+            },
+            hasPensPick: false
+        };
+
+        // Game configuration
+        const RANKS = [
+            { name: "A", cost: 0, mine: "A" },
+            { name: "B", cost: 15000, mine: "B" },
+            { name: "C", cost: 40000, mine: "C" },
+            { name: "D", cost: 200000, mine: "D" },
+            { name: "E", cost: 500000, mine: "E" },
+            { name: "F", cost: 1000000, mine: "F" },
+            { name: "G", cost: 1750000, mine: "G" },
+            { name: "H", cost: 3000000, mine: "H" }
+        ];
+
+        const PRESTIGES = [
+            { money: 18500000, shards: 250, keys: { rare: 4, epic: 2, legendary: 1 } },
+            { money: 18700000, shards: 500, keys: { rare: 5, epic: 3, legendary: 2 } },
+            { money: 19100000, shards: 650, keys: { rare: 5, epic: 4, legendary: 3 } },
+            { money: 19300000, shards: 800, keys: { rare: 6, epic: 5, legendary: 3 } },
+            { money: 19500000, shards: 1000, keys: { rare: 6, epic: 5, legendary: 3 } },
+            { money: 19800000, shards: 1250, keys: { rare: 6, epic: 5, legendary: 3 } },
+            { money: 20000000, shards: 1500, keys: { rare: 7, epic: 6, legendary: 4 } },
+            { money: 20500000, shards: 1700, keys: { rare: 7, epic: 6, legendary: 4 } },
+            { money: 21000000, shards: 1900, keys: { rare: 8, epic: 7, legendary: 5 } },
+            { money: 21500000, shards: 2500, keys: { rare: 8, epic: 7, legendary: 5 } }
+        ];
+
+        const BLOCKS = {
+            "Cobblestone": { emoji: "🪨", value: 1 },
+            "Stone": { emoji: "⛰️", value: 1 },
+            "Coal Ore": { emoji: "⚫", value: 2 },
+            "Iron Ore": { emoji: "🟤", value: 6 },
+            "Gold Ore": { emoji: "🟡", value: 15 },
+            "Lapis Ore": { emoji: "🔵", value: 20 },
+            "Diamond Ore": { emoji: "💎", value: 75 },
+            "Emerald Ore": { emoji: "💚", value: 30 },
+            "Ancient Debris": { emoji: "🔥", value: 250 },
+            "Coal Block": { emoji: "⬛", value: 18 }, // 9x coal ore
+            "Iron Block": { emoji: "🟥", value: 54 }, // 9x iron ore
+            "Gold Block": { emoji: "🟨", value: 135 }, // 9x gold ore
+            "Lapis Block": { emoji: "🟦", value: 180 }, // 9x lapis ore
+            "Diamond Block": { emoji: "🔷", value: 675 }, // 9x diamond ore
+            "Emerald Block": { emoji: "✅", value: 270 } // 9x emerald ore
+        };
+
+        const MINES = {
+            "A": [
+                { block: "Cobblestone", weight: 40 },
+                { block: "Stone", weight: 40 },
+                { block: "Coal Ore", weight: 20 }
+            ],
+            "B": [
+                { block: "Cobblestone", weight: 30 },
+                { block: "Coal Ore", weight: 40 },
+                { block: "Iron Ore", weight: 30 }
+            ],
+            "C": [
+                { block: "Cobblestone", weight: 20 },
+                { block: "Coal Ore", weight: 25 },
+                { block: "Iron Ore", weight: 25 },
+                { block: "Lapis Ore", weight: 15 },
+                { block: "Emerald Ore", weight: 10 },
+                { block: "Diamond Ore", weight: 5 }
+            ],
+            "D": [
+                { block: "Cobblestone", weight: 10 },
+                { block: "Coal Ore", weight: 20 },
+                { block: "Iron Ore", weight: 25 },
+                { block: "Lapis Ore", weight: 20 },
+                { block: "Emerald Ore", weight: 15 },
+                { block: "Diamond Ore", weight: 10 }
+            ],
+            "E": [
+                { block: "Cobblestone", weight: 5 },
+                { block: "Coal Ore", weight: 15 },
+                { block: "Iron Ore", weight: 20 },
+                { block: "Lapis Ore", weight: 20 },
+                { block: "Emerald Ore", weight: 20 },
+                { block: "Diamond Ore", weight: 15 },
+                { block: "Coal Block", weight: 3 },
+                { block: "Emerald Block", weight: 2 }
+            ],
+            "F": [
+                { block: "Cobblestone", weight: 3 },
+                { block: "Coal Ore", weight: 10 },
+                { block: "Iron Ore", weight: 15 },
+                { block: "Lapis Ore", weight: 20 },
+                { block: "Emerald Ore", weight: 20 },
+                { block: "Diamond Ore", weight: 20 },
+                { block: "Coal Block", weight: 5 },
+                { block: "Iron Block", weight: 3 },
+                { block: "Emerald Block", weight: 4 }
+            ],
+            "G": [
+                { block: "Coal Ore", weight: 5 },
+                { block: "Iron Ore", weight: 10 },
+                { block: "Lapis Ore", weight: 15 },
+                { block: "Emerald Ore", weight: 20 },
+                { block: "Diamond Ore", weight: 25 },
+                { block: "Coal Block", weight: 8 },
+                { block: "Iron Block", weight: 7 },
+                { block: "Emerald Block", weight: 6 },
+                { block: "Ancient Debris", weight: 4 }
+            ],
+            "H": [
+                { block: "Iron Ore", weight: 5 },
+                { block: "Lapis Ore", weight: 10 },
+                { block: "Emerald Ore", weight: 15 },
+                { block: "Diamond Ore", weight: 25 },
+                { block: "Coal Block", weight: 10 },
+                { block: "Iron Block", weight: 10 },
+                { block: "Lapis Block", weight: 8 },
+                { block: "Emerald Block", weight: 10 },
+                { block: "Diamond Block", weight: 5 },
+                { block: "Ancient Debris", weight: 2 }
+            ]
+        };
+
+        const CRATES = {
+            basic: {
+                name: "Basic Crate",
+                keys: ["basic"],
+                rewards: [
+                    { type: "voucher", value: 500, weight: 15 },
+                    { type: "item", item: "Emerald Ore", count: 16, weight: 12 },
+                    { type: "item", item: "Lapis Ore", count: 32, weight: 12 },
+                    { type: "item", item: "Diamond Ore", count: 8, weight: 10 },
+                    { type: "item", item: "Emerald Ore", count: 64, weight: 8 },
+                    { type: "item", item: "Diamond Ore", count: 16, weight: 8 },
+                    { type: "voucher", value: 1000, weight: 10 },
+                    { type: "voucher", value: 5000, weight: 5 },
+                    { type: "key", key: "uncommon", weight: 8 },
+                    { type: "voucher", value: 20000, weight: 5 },
+                    { type: "key", key: "rare", weight: 4 },
+                    { type: "item", item: "Emerald Block", count: 32, weight: 2 },
+                    { type: "voucher", value: 1000000, weight: 1 }
+                ]
+            },
+            common: {
+                name: "Common Crate",
+                keys: ["common"],
+                rewards: [
+                    { type: "item", item: "Emerald Ore", count: 32, weight: 15 },
+                    { type: "item", item: "Diamond Ore", count: 16, weight: 12 },
+                    { type: "item", item: "Lapis Ore", count: 64, weight: 12 },
+                    { type: "item", item: "Emerald Ore", count: 64, weight: 10 },
+                    { type: "voucher", value: 1000, weight: 10 },
+                    { type: "voucher", value: 5000, weight: 8 },
+                    { type: "voucher", value: 20000, weight: 8 },
+                    { type: "key", key: "uncommon", weight: 10 },
+                    { type: "voucher", value: 50000, weight: 5 },
+                    { type: "enchant", enchant: "trench", level: 1, weight: 5 },
+                    { type: "enchant", enchant: "haste", level: 1, weight: 5 }
+                ]
+            },
+            uncommon: {
+                name: "Uncommon Crate",
+                keys: ["uncommon"],
+                rewards: [
+                    { type: "item", item: "Emerald Ore", count: 64, weight: 15 },
+                    { type: "item", item: "Diamond Ore", count: 32, weight: 12 },
+                    { type: "voucher", value: 5000, weight: 10 },
+                    { type: "voucher", value: 20000, weight: 10 },
+                    { type: "voucher", value: 50000, weight: 8 },
+                    { type: "key", key: "rare", weight: 10 },
+                    { type: "key", key: "epic", weight: 5 },
+                    { type: "voucher", value: 100000, weight: 5 },
+                    { type: "enchant", enchant: "trench", level: 2, weight: 5 },
+                    { type: "enchant", enchant: "haste", level: 2, weight: 5 },
+                    { type: "enchant", enchant: "fortune", level: 1, weight: 5 }
+                ]
+            },
+            rare: {
+                name: "Rare Crate",
+                keys: ["rare"],
+                rewards: [
+                    { type: "item", item: "Diamond Block", count: 16, weight: 12 },
+                    { type: "item", item: "Emerald Block", count: 32, weight: 12 },
+                    { type: "item", item: "Diamond Block", count: 32, weight: 10 },
+                    { type: "voucher", value: 20000, weight: 10 },
+                    { type: "voucher", value: 50000, weight: 10 },
+                    { type: "voucher", value: 100000, weight: 8 },
+                    { type: "voucher", value: 250000, weight: 8 },
+                    { type: "voucher", value: 1000000, weight: 5 },
+                    { type: "enchant", enchant: "trench", level: 3, weight: 5 },
+                    { type: "enchant", enchant: "haste", level: 3, weight: 5 },
+                    { type: "enchant", enchant: "fortune", level: 2, weight: 5 }
+                ]
+            },
+            epic: {
+                name: "Epic Crate",
+                keys: ["epic"],
+                rewards: [
+                    { type: "item", item: "Diamond Block", count: 64, weight: 15 },
+                    { type: "voucher", value: 50000, weight: 12 },
+                    { type: "voucher", value: 100000, weight: 12 },
+                    { type: "voucher", value: 250000, weight: 10 },
+                    { type: "voucher", value: 500000, weight: 10 },
+                    { type: "voucher", value: 1000000, weight: 8 },
+                    { type: "voucher", value: 5000000, weight: 5 },
+                    { type: "key", key: "legendary", weight: 8 },
+                    { type: "enchant", enchant: "fortune", level: 3, weight: 5 },
+                    { type: "special", item: "Pen's Pick", weight: 5 }
+                ]
+            },
+            legendary: {
+                name: "Legendary Crate",
+                keys: ["legendary"],
+                rewards: [
+                    { type: "voucher", value: 250000, weight: 15 },
+                    { type: "voucher", value: 500000, weight: 15 },
+                    { type: "voucher", value: 1000000, weight: 12 },
+                    { type: "voucher", value: 5000000, weight: 10 },
+                    { type: "enchant", enchant: "trench", level: 1, weight: 10 },
+                    { type: "enchant", enchant: "trench", level: 2, weight: 8 },
+                    { type: "enchant", enchant: "trench", level: 3, weight: 5 },
+                    { type: "special", item: "Pen's Pick", weight: 15 }
+                ]
+            }
+        };
+
+        // DOM elements
+        const mineBtn = document.getElementById('mine-btn');
+        const rankUpBtn = document.getElementById('rank-up-btn');
+        const prestigeBtn = document.getElementById('prestige-btn');
+        const openCratesBtn = document.getElementById('open-crates-btn');
+        const crateModal = document.getElementById('crate-modal');
+        const closeCrateModal = document.getElementById('close-crate-modal');
+        const openSingleBtn = document.getElementById('open-single-btn');
+        const openAllBtn = document.getElementById('open-all-btn');
+        const reelItems = document.getElementById('reel-items');
+        const rewardDisplay = document.getElementById('reward-display');
+        const notification = document.getElementById('notification');
+        const buyEpicKeyBtn = document.getElementById('buy-epic-key');
+        const buyLegendaryKeyBtn = document.getElementById('buy-legendary-key');
+
+        // Crate opening state
+        let selectedCrateType = null;
+        let isOpeningCrate = false;
+
+        // Initialize the game
+        function initGame() {
+            loadGame();
+            updateUI();
+            setupEventListeners();
+            showNotification("Welcome to Prison Grind Simulator!", 3000);
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            mineBtn.addEventListener('click', handleMineClick);
+            rankUpBtn.addEventListener('click', handleRankUp);
+            prestigeBtn.addEventListener('click', handlePrestige);
+            openCratesBtn.addEventListener('click', () => openCrateModal());
+            closeCrateModal.addEventListener('click', () => closeCrateModalFunc());
+            openSingleBtn.addEventListener('click', () => openSingleCrate());
+            openAllBtn.addEventListener('click', () => openAllCrates());
+            
+            // Crate type selection
+            document.querySelectorAll('.crate-option').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    selectedCrateType = e.target.getAttribute('data-type');
+                    updateCrateSelection();
+                });
+            });
+            
+            // Shards shop
+            buyEpicKeyBtn.addEventListener('click', () => buyKey('epic', 500));
+            buyLegendaryKeyBtn.addEventListener('click', () => buyKey('legendary', 1250));
+            
+            // Save game on beforeunload
+            window.addEventListener('beforeunload', saveGame);
+        }
+
+        // Handle mine click
+        function handleMineClick() {
+            const currentMine = RANKS[userData.rank].mine;
+            const mineBlocks = MINES[currentMine];
+            
+            // Calculate total weight
+            const totalWeight = mineBlocks.reduce((sum, block) => sum + block.weight, 0);
+            
+            // Select a random block based on weights
+            let random = Math.random() * totalWeight;
+            let selectedBlock = null;
+            
+            for (const block of mineBlocks) {
+                random -= block.weight;
+                if (random <= 0) {
+                    selectedBlock = block.block;
+                    break;
+                }
+            }
+            
+            // Calculate money earned
+            let baseValue = BLOCKS[selectedBlock].value;
+            let trenchMultiplier = 1;
+            if (userData.enchantments.trench === 1) trenchMultiplier = 3;
+            else if (userData.enchantments.trench === 2) trenchMultiplier = 9;
+            else if (userData.enchantments.trench === 3) trenchMultiplier = 27;
+
+            let blocksBroken = trenchMultiplier + userData.enchantments.haste;
+            
+            if (userData.hasPensPick) {
+                blocksBroken += 9; // Haste 3 from Pen's Pick
+            }
+            
+            let moneyEarned = baseValue * blocksBroken;
+            
+            // Apply fortune multiplier
+            let fortuneMultiplier = 1;
+            if (userData.enchantments.fortune > 0) {
+                fortuneMultiplier += userData.enchantments.fortune * 0.5; // Fortune 1 = 1.5x, Fortune 2 = 2x, Fortune 3 = 2.5x
+            }
+            
+            if (userData.hasPensPick) {
+                fortuneMultiplier += 1.5; // Fortune 3 from Pen's Pick
+            }
+            
+            moneyEarned *= fortuneMultiplier;
+            
+            // Apply prestige multiplier
+            const prestigeMultiplier = 1 + (userData.prestige * 0.02);
+            moneyEarned *= prestigeMultiplier;
+            
+            // Round to whole number
+            moneyEarned = Math.round(moneyEarned);
+            
+            // Update money
+            userData.money += moneyEarned;
+            
+            // Chance to get a key (0.5% base, doubled at rank H)
+            let keyChance = 0.005;
+            if (currentMine === 'H') {
+                keyChance *= 2;
+            }
+            
+            if (Math.random() < keyChance) {
+                // Determine which key to drop based on weights
+                const keyWeights = [
+                    { key: 'basic', weight: 50 },
+                    { key: 'common', weight: 30 },
+                    { key: 'uncommon', weight: 15 },
+                    { key: 'rare', weight: 5 }
+                ];
+                
+                // If at rank H, allow rare keys
+                if (currentMine !== 'H') {
+                    keyWeights.pop(); // Remove rare key
+                    // Re-normalize weights
+                    const totalKeyWeight = keyWeights.reduce((sum, k) => sum + k.weight, 0);
+                    keyWeights.forEach(k => k.weight = (k.weight / totalKeyWeight) * 100);
+                }
+                
+                const totalKeyWeight = keyWeights.reduce((sum, k) => sum + k.weight, 0);
+                let keyRandom = Math.random() * totalKeyWeight;
+                let selectedKey = 'basic';
+                
+                for (const key of keyWeights) {
+                    keyRandom -= key.weight;
+                    if (keyRandom <= 0) {
+                        selectedKey = key.key;
+                        break;
+                    }
+                }
+                
+                userData.keys[selectedKey]++;
+                showFloatingText(`+1 ${selectedKey.charAt(0).toUpperCase() + selectedKey.slice(1)} Key`, mineBtn, '#3498db');
+            }
+            
+            // Chance to get a shard (0.5% at rank H)
+            if (currentMine === 'H' && Math.random() < 0.05) {
+                userData.shards++;
+                showFloatingText('+1 Shard', mineBtn, '#9b59b6');
+            }
+            
+            // Update block emoji and show floating text
+            const blockEmoji = BLOCKS[selectedBlock].emoji;
+            document.getElementById('current-block').textContent = blockEmoji;
+            showFloatingText(`+$${moneyEarned}`, mineBtn, '#2ecc71');
+            
+            // Save and update UI
+            saveGame();
+            updateUI();
+        }
+
+        // Handle rank up
+        function handleRankUp() {
+            if (userData.rank >= RANKS.length - 1) {
+                showNotification("You've reached the maximum rank!", 3000, true);
+                return;
+            }
+            
+            const nextRank = userData.rank + 1;
+            const cost = RANKS[nextRank].cost;
+            
+            if (userData.money >= cost) {
+                userData.money -= cost;
+                userData.rank = nextRank;
+                saveGame();
+                updateUI();
+                showNotification(`Congratulations! You've reached Rank ${RANKS[nextRank].name}`, 3000);
+            } else {
+                showNotification(`You need $${formatNumber(cost - userData.money)} more to rank up!`, 3000, true);
+            }
+        }
+
+        // Handle prestige
+        function handlePrestige() {
+            if (userData.rank < RANKS.length - 1) {
+                showNotification("You need to reach Rank H to prestige!", 3000, true);
+                return;
+            }
+            
+            const nextPrestige = userData.prestige + 1;
+            
+            if (nextPrestige > PRESTIGES.length) {
+                showNotification("You've reached the maximum prestige level!", 3000, true);
+                return;
+            }
+            
+            const prestigeReq = PRESTIGES[nextPrestige - 1];
+            
+            if (userData.money >= prestigeReq.money && userData.shards >= prestigeReq.shards) {
+    // Deduct money and reset shards to 0
+    userData.money -= prestigeReq.money;
+    userData.shards = 0;
+                
+                // Increment prestige
+                userData.prestige = nextPrestige;
+                
+                // Add prestige key rewards
+                if (prestigeReq.keys) {
+                    for (const [key, count] of Object.entries(prestigeReq.keys)) {
+                        userData.keys[key] += count;
+                    }
+                }
+                
+                saveGame();
+                updateUI();
+                showNotification(`Congratulations! You've reached Prestige ${nextPrestige}`, 5000);
+            } else {
+                const moneyNeeded = Math.max(0, prestigeReq.money - userData.money);
+                const shardsNeeded = Math.max(0, prestigeReq.shards - userData.shards);
+                
+                let message = "You need ";
+                if (moneyNeeded > 0) message += `$${formatNumber(moneyNeeded)}`;
+                if (moneyNeeded > 0 && shardsNeeded > 0) message += " and ";
+                if (shardsNeeded > 0) message += `${shardsNeeded} Shards`;
+                message += " to prestige!";
+                
+                showNotification(message, 3000, true);
+            }
+        }
+
+        // Buy key with shards
+        function buyKey(keyType, cost) {
+            if (userData.shards >= cost) {
+                userData.shards -= cost;
+                userData.keys[keyType]++;
+                saveGame();
+                updateUI();
+                showNotification(`Purchased 1 ${keyType.charAt(0).toUpperCase() + keyType.slice(1)} Key`, 3000);
+            } else {
+                showNotification(`You need ${cost - userData.shards} more Shards!`, 3000, true);
+            }
+        }
+
+        // Open crate modal
+        function openCrateModal() {
+            crateModal.style.display = 'flex';
+            selectedCrateType = null;
+            updateCrateSelection();
+        }
+
+        // Close crate modal
+        function closeCrateModalFunc() {
+            crateModal.style.display = 'none';
+            isOpeningCrate = false;
+        }
+
+        // Update crate selection UI
+        function updateCrateSelection() {
+            document.querySelectorAll('.crate-option').forEach(btn => {
+                if (btn.getAttribute('data-type') === selectedCrateType) {
+                    btn.style.background = '#3498db';
+                } else {
+                    btn.style.background = '';
+                }
+            });
+            
+            if (selectedCrateType) {
+                const crate = CRATES[selectedCrateType];
+                rewardDisplay.innerHTML = `Selected: ${crate.name}<br>You have: ${userData.keys[selectedCrateType]} keys`;
+            } else {
+                rewardDisplay.innerHTML = 'Select a crate to open';
+            }
+        }
+
+        // Open a single crate
+        function openSingleCrate() {
+            if (isOpeningCrate) return;
+            if (!selectedCrateType) {
+                showNotification("Please select a crate type first!", 3000, true);
+                return;
+            }
+            
+            if (userData.keys[selectedCrateType] < 1) {
+                showNotification(`You don't have any ${selectedCrateType} keys!`, 3000, true);
+                return;
+            }
+            
+            isOpeningCrate = true;
+            userData.keys[selectedCrateType]--;
+            
+            // Get reward
+            const reward = getCrateReward(selectedCrateType);
+            
+            // Animate crate opening
+            animateCrateOpening(reward, () => {
+                // Apply reward
+                applyReward(reward);
+                
+                // Save and update UI
+                saveGame();
+                updateUI();
+                isOpeningCrate = false;
+            });
+        }
+
+        // Open all crates of selected type
+        function openAllCrates() {
+            if (isOpeningCrate) return;
+            if (!selectedCrateType) {
+                showNotification("Please select a crate type first!", 3000, true);
+                return;
+            }
+            
+            const keyCount = userData.keys[selectedCrateType];
+            if (keyCount < 1) {
+                showNotification(`You don't have any ${selectedCrateType} keys!`, 3000, true);
+                return;
+            }
+            
+            isOpeningCrate = true;
+            
+            // Process all crates at once (no animation for bulk opening)
+            const rewards = [];
+            for (let i = 0; i < keyCount; i++) {
+                rewards.push(getCrateReward(selectedCrateType));
+            }
+            
+            // Apply all rewards
+            userData.keys[selectedCrateType] = 0;
+            rewards.forEach(reward => applyReward(reward));
+            
+            // Show summary
+            let summary = `Opened ${keyCount} ${selectedCrateType} crates!<br>`;
+            const rewardCounts = {};
+            
+            rewards.forEach(reward => {
+                let key = reward.type;
+                if (reward.type === 'item') key = `${reward.item} x${reward.count}`;
+                if (reward.type === 'voucher') key = `$${reward.value} Voucher`;
+                if (reward.type === 'key') key = `${reward.key} Key`;
+                if (reward.type === 'enchant') key = `${reward.enchant} ${reward.level}`;
+                if (reward.type === 'special') key = reward.item;
+                
+                rewardCounts[key] = (rewardCounts[key] || 0) + 1;
+            });
+            
+            for (const [item, count] of Object.entries(rewardCounts)) {
+                summary += `${item}: ${count}<br>`;
+            }
+            
+            rewardDisplay.innerHTML = summary;
+            
+            // Save and update UI
+            saveGame();
+            updateUI();
+            isOpeningCrate = false;
+        }
+
+        // Get a random reward from a crate
+        function getCrateReward(crateType) {
+            const crate = CRATES[crateType];
+            const totalWeight = crate.rewards.reduce((sum, reward) => sum + reward.weight, 0);
+            
+            let random = Math.random() * totalWeight;
+            for (const reward of crate.rewards) {
+                random -= reward.weight;
+                if (random <= 0) {
+                    return { ...reward };
+                }
+            }
+            
+            // Fallback to first reward
+            return { ...crate.rewards[0] };
+        }
+
+        // Apply a reward to the player
+        function applyReward(reward) {
+            switch (reward.type) {
+                case 'voucher':
+                    userData.money += reward.value;
+                    showNotification(`+$${reward.value} Voucher`, 2000);
+                    break;
+                    
+                case 'item':
+                    const itemValue = BLOCKS[reward.item].value * reward.count;
+                    userData.money += itemValue;
+                    showNotification(`+${reward.count} ${reward.item} ($${itemValue})`, 2000);
+                    break;
+                    
+                case 'key':
+                    userData.keys[reward.key]++;
+                    showNotification(`+1 ${reward.key.charAt(0).toUpperCase() + reward.key.slice(1)} Key`, 2000);
+                    break;
+                    
+                case 'enchant':
+                    if (reward.enchant === 'trench') {
+                        if (userData.enchantments.trench < reward.level) {
+                            userData.enchantments.trench = reward.level;
+                            showNotification(`Trench ${reward.level} Enchantment!`, 3000);
+                        } else {
+                            // Convert to money if already have equal or higher level
+                            const value = 10000 * reward.level;
+                            userData.money += value;
+                            showNotification(`Already have Trench ${reward.level}+, converted to $${value}`, 3000);
+                        }
+                    } else if (reward.enchant === 'haste') {
+                        if (userData.enchantments.haste < reward.level) {
+                            userData.enchantments.haste = reward.level;
+                            showNotification(`Haste ${reward.level} Enchantment!`, 3000);
+                        } else {
+                            // Convert to money if already have equal or higher level
+                            const value = 15000 * reward.level;
+                            userData.money += value;
+                            showNotification(`Already have Haste ${reward.level}+, converted to $${value}`, 3000);
+                        }
+                    } else if (reward.enchant === 'fortune') {
+                        if (userData.enchantments.fortune < reward.level) {
+                            userData.enchantments.fortune = reward.level;
+                            showNotification(`Fortune ${reward.level} Enchantment!`, 3000);
+                        } else {
+                            // Convert to money if already have equal or higher level
+                            const value = 20000 * reward.level;
+                            userData.money += value;
+                            showNotification(`Already have Fortune ${reward.level}+, converted to $${value}`, 3000);
+                        }
+                    }
+                    break;
+                    
+                case 'special':
+                    if (reward.item === "Pen's Pick") {
+                        if (!userData.hasPensPick) {
+                            userData.hasPensPick = true;
+                            showNotification("You found Pen's Pick! (Trench 3, Fortune 3, Haste 3)", 4000);
+                        } else {
+                            // Convert to money if already have it
+                            const value = 5000000;
+                            userData.money += value;
+                            showNotification(`Already have Pen's Pick, converted to $${value}`, 3000);
+                        }
+                    }
+                    break;
+            }
+        }
+
+        // Animate crate opening
+function animateCrateOpening(reward, callback) {
+    const crate = CRATES[selectedCrateType];
+    const rewards = crate.rewards;
+    
+    // Clear and create reel items
+    reelItems.innerHTML = '';
+    
+    // Create more items for a longer animation
+    for (let i = 0; i < 30; i++) {
+        const randomReward = rewards[Math.floor(Math.random() * rewards.length)];
+        const reelItem = document.createElement('div');
+        reelItem.className = 'reel-item';
+        
+        let content = '';
+        switch (randomReward.type) {
+            case 'voucher': content = `$${randomReward.value}`; break;
+            case 'item': content = `${BLOCKS[randomReward.item].emoji} x${randomReward.count}`; break;
+            case 'key': content = `${randomReward.key} Key`; break;
+            case 'enchant': content = `${randomReward.enchant} ${randomReward.level}`; break;
+            case 'special': content = randomReward.item; break;
+        }
+        
+        reelItem.textContent = content;
+        reelItems.appendChild(reelItem);
+    }
+    
+    // Add the actual reward at the end
+    const targetItem = document.createElement('div');
+    targetItem.className = 'reel-item target-reward';
+    
+    let content = '';
+    switch (reward.type) {
+        case 'voucher': content = `$${reward.value}`; break;
+        case 'item': content = `${BLOCKS[reward.item].emoji} x${reward.count}`; break;
+        case 'key': content = `${reward.key} Key`; break;
+        case 'enchant': content = `${reward.enchant} ${reward.level}`; break;
+        case 'special': content = reward.item; break;
+    }
+    
+    targetItem.textContent = content;
+    reelItems.appendChild(targetItem);
+    
+    // Reset transform
+    reelItems.style.transform = 'translateY(0)';
+    
+    // Force reflow
+    reelItems.offsetHeight;
+    
+    // Animate the reel with a more realistic spinning effect
+    const reelHeight = 120; // Height of visible area
+    const itemHeight = 120; // Height of each item
+    const targetPosition = -(30 * itemHeight) + (reelHeight / 2 - itemHeight / 2);
+    
+    reelItems.style.transition = 'transform 3s cubic-bezier(0.1, 0.8, 0.2, 1)';
+    reelItems.style.transform = `translateY(${targetPosition}px)`;
+    
+    // Show reward after animation
+    setTimeout(() => {
+        let rewardText = '';
+        switch (reward.type) {
+            case 'voucher': rewardText = `$${reward.value} Voucher`; break;
+            case 'item': rewardText = `${reward.count} ${reward.item}`; break;
+            case 'key': rewardText = `1 ${reward.key} Key`; break;
+            case 'enchant': rewardText = `${reward.enchant} ${reward.level} Enchantment`; break;
+            case 'special': rewardText = reward.item; break;
+        }
+        
+        rewardDisplay.innerHTML = `You got: ${rewardText}`;
+        callback();
+    }, 3000);
+}
+
+        // Show floating text animation
+        function showFloatingText(text, element, color) {
+            const rect = element.getBoundingClientRect();
+            const floatingText = document.createElement('div');
+            floatingText.className = 'floating-text';
+            floatingText.textContent = text;
+            floatingText.style.color = color;
+            floatingText.style.left = `${rect.left + rect.width / 2}px`;
+            floatingText.style.top = `${rect.top}px`;
+            
+            document.body.appendChild(floatingText);
+            
+            setTimeout(() => {
+                document.body.removeChild(floatingText);
+            }, 1000);
+        }
+
+        // Show notification
+        function showNotification(message, duration = 3000, isError = false) {
+            notification.textContent = message;
+            notification.className = 'notification' + (isError ? ' error' : '');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+
+        // Update the UI
+        function updateUI() {
+            // Update money and shards
+            document.getElementById('money').textContent = `$${formatNumber(userData.money)}`;
+            document.getElementById('shards').textContent = formatNumber(userData.shards);
+            
+            // Update rank and mine
+            const currentRank = RANKS[userData.rank];
+            document.getElementById('current-rank').textContent = currentRank.name;
+            document.getElementById('current-mine').textContent = `Mine ${currentRank.name}`;
+            
+            // Update prestige
+            document.getElementById('prestige-level').textContent = userData.prestige;
+            
+            // Update key counts
+            document.getElementById('basic-keys').textContent = userData.keys.basic;
+            document.getElementById('common-keys').textContent = userData.keys.common;
+            document.getElementById('uncommon-keys').textContent = userData.keys.uncommon;
+            document.getElementById('rare-keys').textContent = userData.keys.rare;
+            document.getElementById('epic-keys').textContent = userData.keys.epic;
+            document.getElementById('legendary-keys').textContent = userData.keys.legendary;
+            
+            // Update enchantments
+            document.getElementById('trench-level').textContent = userData.enchantments.trench;
+            document.getElementById('haste-level').textContent = userData.enchantments.haste;
+            document.getElementById('fortune-level').textContent = userData.enchantments.fortune;
+            
+            // Update money per click
+            const baseValue = 1; // Minimum value from cobblestone/stone
+            let trenchMultiplier = 1;
+            if (userData.enchantments.trench === 1) trenchMultiplier = 3;
+            else if (userData.enchantments.trench === 2) trenchMultiplier = 9;
+            else if (userData.enchantments.trench === 3) trenchMultiplier = 27;
+
+            let blocksBroken = trenchMultiplier + userData.enchantments.haste;
+            
+            if (userData.hasPensPick) {
+                blocksBroken += 9; // Haste 3 from Pen's Pick
+            }
+            
+            let moneyPerClick = baseValue * blocksBroken;
+            
+            // Apply fortune multiplier
+            let fortuneMultiplier = 1;
+            if (userData.enchantments.fortune > 0) {
+                fortuneMultiplier += userData.enchantments.fortune * 0.5;
+            }
+            
+            if (userData.hasPensPick) {
+                fortuneMultiplier += 1.5; // Fortune 3 from Pen's Pick
+            }
+            
+            moneyPerClick *= fortuneMultiplier;
+            
+            // Apply prestige multiplier
+            const prestigeMultiplier = 1 + (userData.prestige * 0.02);
+            moneyPerClick *= prestigeMultiplier;
+            
+            document.getElementById('money-per-click').textContent = `$${formatNumber(moneyPerClick)}`;
+            document.getElementById('prestige-multiplier').textContent = `${prestigeMultiplier.toFixed(2)}x`;
+            
+            // Update rank up button
+            if (userData.rank < RANKS.length - 1) {
+                const nextRank = RANKS[userData.rank + 1];
+                rankUpBtn.textContent = `Rank Up: $${formatNumber(nextRank.cost)}`;
+                rankUpBtn.disabled = userData.money < nextRank.cost;
+            } else {
+                rankUpBtn.textContent = "Max Rank Reached";
+                rankUpBtn.disabled = true;
+            }
+            
+            // Update prestige button
+            if (userData.prestige < PRESTIGES.length) {
+                const nextPrestige = PRESTIGES[userData.prestige];
+                prestigeBtn.textContent = `Prestige: $${formatNumber(nextPrestige.money)} + ${nextPrestige.shards} Shards`;
+                prestigeBtn.disabled = userData.money < nextPrestige.money || userData.shards < nextPrestige.shards;
+            } else {
+                prestigeBtn.textContent = "Max Prestige Reached";
+                prestigeBtn.disabled = true;
+            }
+            
+            // Update shards shop buttons
+            buyEpicKeyBtn.disabled = userData.shards < 500;
+            buyLegendaryKeyBtn.disabled = userData.shards < 1250;
+            
+            // Update blocks list for current mine
+            const blocksList = document.getElementById('blocks-list');
+            blocksList.innerHTML = '';
+            
+            const currentMine = MINES[currentRank.mine];
+            currentMine.forEach(blockInfo => {
+                const block = BLOCKS[blockInfo.block];
+                const blockItem = document.createElement('div');
+                blockItem.className = 'block-item';
+                blockItem.innerHTML = `
+                    <span class="block-emoji-small">${block.emoji}</span>
+                    <span>${blockInfo.block}</span>
+                `;
+                blocksList.appendChild(blockItem);
+            });
+        }
+
+        // Format large numbers with commas
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // Save game to localStorage
+        function saveGame() {
+            localStorage.setItem('prisonGrindSimulator', JSON.stringify(userData));
+        }
+
+        // Load game from localStorage
+        function loadGame() {
+            const saved = localStorage.getItem('prisonGrindSimulator');
+            if (saved) {
+                userData = JSON.parse(saved);
+            }
+        }
+
+        // Initialize the game when the page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
